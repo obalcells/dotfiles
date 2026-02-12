@@ -4,48 +4,12 @@
 
 HOST_IP_ADDR=$(ip route get 1 2>/dev/null | awk '{print $7}' || python3 -c "import socket; print(socket.gethostbyname(socket.gethostname()))" 2>/dev/null || echo "127.0.0.1") # Cross-platform IP address detection
 
-# Quick navigation add more here
-alias a="cd $GITDIR/aladdin"
-alias a2="cd $GITDIR/aladdin2"
+# Quick navigation - add more here
+alias w="cd /workspace"
+alias ws="cd /workspace-vast/$(whoami)"
 alias cde="cd /exp/$(whoami)"
 alias cdt="cd ~/tb"
 alias cdn="cd ~/notebooks"
-alias b="cd $GITDIR/bladdin"
-alias c="cd $GITDIR/chunky-post-training"
-alias w="cd /workspace"
-alias cs="cd /workspace-vast/seoirsem/git/chunky-post-training"
-alias ws="cd /workspace-vast/seoirsem"
-# Perish machines
-alias p1="cd /perish_aml01"
-alias p2="cd /perish_aml02"
-alias p3="cd /perish_aml03"
-alias p4="cd /perish_aml04"
-alias p5="cd /perish_aml05"
-alias g1="cd /perish_g01"
-alias g2="cd /perish_g02"
-alias g3="cd /perish_g03"
-
-alias b1="ssh b1"
-alias b2="ssh b2"
-alias b3="ssh b3"
-alias b4="ssh b4"
-alias b5="ssh b5"
-alias b6="ssh b6"
-alias b7="ssh b7"
-
-# Change to aladdin directory and activate SIF
-alias msa="make -C /home/$(whoami)/git/aladdin/ shell"
-alias msa2="make -C /home/$(whoami)/git/aladdin2/ shell"
-# Activate aladdin SIF in current directory
-alias msad="/home/$(whoami)/git/aladdin/env/singularity.sh -c "$SHELL""
-alias msad2="/home/$(whoami)/git/aladdin2/env/singularity.sh -c "$SHELL""
-
-# Parquet printing utilities
-PARQUET_ENV_ERROR_MESSAGE="ERROR: Open a singularity environment before using pcat, pless, phead or ptail"
-alias pcat="[ -z '$SINGULARITY_CONTAINER' ] && echo $PARQUET_ENV_ERROR_MESSAGE || python $CODE_DIR/aladdin/utils/parquet_text_printer.py"
-alias phead="[ -z '$SINGULARITY_CONTAINER' ] && echo $PARQUET_ENV_ERROR_MESSAGE || python $CODE_DIR/aladdin/utils/parquet_text_printer.py --mode head"
-alias ptail="[ -z '$SINGULARITY_CONTAINER' ] && echo $PARQUET_ENV_ERROR_MESSAGE || python $CODE_DIR/aladdin/utils/parquet_text_printer.py --mode tail"
-function pless () { pcat $@ | less; }
 
 # Misc
 alias jp="jupyter lab --no-browser --ip 0.0.0.0"
@@ -67,9 +31,8 @@ alias mut="make unittest"
 # -------------------------------------------------------------------
 
 tblink () {
-    [ -z $SINGULARITY_CONTAINER ] && echo "must be run inside SIF" && return
-    # Creates simlinks from specified folders to ~/tb/x where x is an incrmenting number
-    # and luanches tensorboard
+    # Creates symlinks from specified folders to ~/tb/x where x is an incrementing number
+    # and launches tensorboard
     # example: `tblink ./lm/20210824 ./lm/20210824_ablation ./lm/20210825_updated_data`
     if [ "$#" -eq 0 ]; then
         logdir=$(pwd)
@@ -93,7 +56,7 @@ tblink () {
       --bind_all \
       --reload_interval 8 \
       --max_reload_threads 4 \
-      --window_title $PWD 
+      --window_title $PWD
 }
 _linkdirs() {
     logdir="$1"
@@ -121,19 +84,10 @@ tbadd() {
 }
 
 # -------------------------------------------------------------------
-# Queue management
+# Queue management (Slurm)
 # -------------------------------------------------------------------
 
-# Short aliases
-full_queue='qstat -q "aml*.q@*" -f -u \*'
 alias q="$DOT_DIR/runpod/slurm_queue_display.sh"
-alias qtop='qalter -p 1024'
-alias qq=$full_queue # Display full queue
-alias gq='qstat -q aml-gpu.q -f -u \*' # Display just the gpu queues
-alias gqf='qstat -q aml-gpu.q -u \* -r -F gpu | egrep -v "jobname|Master|Binding|Hard|Soft|Requested|Granted"' # Display the gpu queues, including showing the preemption state of each job
-alias cq='qstat -q "aml-cpu.q@gpu*" -f -u \*' # Display just the cpu queues
-alias wq="watch qstat"
-alias wqq="watch $full_queue"
 alias wg="$DOT_DIR/runpod/slurm_gpu_visual.sh \$(whoami)"  # Visual GPU status monitor for Slurm
 
 # Queue functions
@@ -143,7 +97,7 @@ qlogin () {
   #    qlogin 2    request 2 gpus
   #    qlogin 1    request 1 gpu
   if [ "$#" -eq 1 ]; then
-    srun --job-name=D_$(whoami) --partition=dev,overflow --qos=dev --gres=gpu:$1 --pty zsh -c "source /workspace-vast/seoirsem/git/dotfiles/config/zshrc.sh; source /workspace-vast/seoirsem/git/dotfiles/config/aliases_speechmatics.sh; exec zsh"
+    srun --job-name=D_$(whoami) --partition=dev,overflow --qos=dev --gres=gpu:$1 --pty zsh -c "source $DOT_DIR/config/zshrc.sh; source $DOT_DIR/config/aliases_remote.sh; exec zsh"
   else
     echo "Usage: qlogin <num_gpus>" >&2
   fi
@@ -155,7 +109,7 @@ qlogin_c () {
   #    qlogin_c -n 3    request CPU on node-3
   #    qlogin_c -n 1    request CPU on node-1
   if [ "$1" = "-n" ] && [ "$#" -eq 2 ]; then
-    srun --job-name=D_$(whoami) --nodelist=node-$2 --gres=gpu:0 --partition=dev,overflow --qos=dev --pty zsh -c "source /workspace-vast/seoirsem/git/dotfiles/config/zshrc.sh; source /workspace-vast/seoirsem/git/dotfiles/config/aliases_speechmatics.sh; exec zsh"
+    srun --job-name=D_$(whoami) --nodelist=node-$2 --gres=gpu:0 --partition=dev,overflow --qos=dev --pty zsh -c "source $DOT_DIR/config/zshrc.sh; source $DOT_DIR/config/aliases_remote.sh; exec zsh"
   else
     echo "Usage: qlogin_c -n <node_number>" >&2
     echo "Example: qlogin_c -n 3" >&2
@@ -392,20 +346,6 @@ qdesc () {
 done
 }
 
-qrecycle () {
-  [ ! -z $SINGULARITY_CONTAINER ] && ssh localhost "qrecycle $@" || command qrecycle "$@";
-}
-
-qupdate () {
-  [ ! -z $SINGULARITY_CONTAINER ] && ssh localhost "qupdate"|| command qupdate ;
-}
-
-# Only way to get a gpu is via queue
-# Commented out - this was hiding GPUs on RunPod
-# if [ -z $CUDA_VISIBLE_DEVICES ]; then
-#   export CUDA_VISIBLE_DEVICES=
-# fi
-
 # -------------------------------------------------------------------
 # Cleaning processes
 # -------------------------------------------------------------------
@@ -414,4 +354,3 @@ clean_vm () {
   ps -ef | grep zsh | awk '{print $2}' | xargs sudo kill
   ps -ef | grep vscode | awk '{print $2}' | xargs sudo kill
 }
-

@@ -1,3 +1,5 @@
+Based on [seoirsem/dotfiles](https://github.com/seoirsem/dotfiles).
+
 ## Installation
 
 Install dependencies (e.g. oh-my-zsh and related plugins), you can specify options to install specific programs: tmux, zsh, note that your dev-vm will already have tmux and zsh installed so you don't need to provide any options in this case, but you may need to provide these if you are installing locally. 

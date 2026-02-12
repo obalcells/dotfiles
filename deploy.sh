@@ -44,12 +44,11 @@ fi
 
 # zshrc setup
 echo "source $DOT_DIR/config/zshrc.sh" > $HOME/.zshrc
-# conifg/aliases_speechmatics.sh adds remote specific aliases and cmds
+# config/aliases_remote.sh adds remote specific aliases and cmds
 [ $LOC = 'remote' ] &&  echo \
-    "source $DOT_DIR/config/aliases_speechmatics.sh" >> $HOME/.zshrc
+    "source $DOT_DIR/config/aliases_remote.sh" >> $HOME/.zshrc
 
-# Add this line:
 echo "changing default shell to zsh"
 sudo chsh -s $(which zsh) $USER
 
-zsh
+echo "Deploy complete. Run 'exec zsh' to switch to zsh."

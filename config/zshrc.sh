@@ -9,7 +9,7 @@ else
 fi
 
 ZSH_DISABLE_COMPFIX=true
-ZSH_THEME="powerlevel10k/powerlevel10k"
+ZSH_THEME="simple"
 # Use /workspace-vast for cluster-wide access if it exists
 if [ -d "/workspace-vast/$(whoami)/.oh-my-zsh" ]; then
     ZSH=/workspace-vast/$(whoami)/.oh-my-zsh
@@ -21,7 +21,6 @@ plugins=(zsh-autosuggestions zsh-syntax-highlighting zsh-completions zsh-history
 
 source $ZSH/oh-my-zsh.sh
 source $CONFIG_DIR/aliases.sh
-source $CONFIG_DIR/p10k.zsh
 source $CONFIG_DIR/extras.sh
 
 # UV configuration
@@ -41,6 +40,8 @@ else
 fi
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+
+export EDITOR=vim
 
 # Fighter jet ASCII art
 echo "                             |"
